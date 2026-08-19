@@ -466,6 +466,52 @@
 
   .entry-text{ -webkit-user-select:text; user-select:text; }
 
+  /* ---------- Photo viewer ---------- */
+  .overlay.photo-viewer-overlay{ background:rgba(0,0,0,0.95); align-items:stretch; }
+  .photo-viewer-panel{
+    position:relative;
+    width:100%; height:100%;
+    display:flex; flex-direction:column;
+    transform:translateY(20px);
+    opacity:0;
+    transition:transform 0.2s, opacity 0.2s;
+  }
+  .photo-viewer-overlay.show .photo-viewer-panel{ transform:translateY(0); opacity:1; }
+  .photo-viewer-close{
+    position:absolute;
+    top:calc(env(safe-area-inset-top) + 14px);
+    right:14px;
+    z-index:5;
+    background:rgba(255,255,255,0.12);
+  }
+  .photo-viewer-nav{
+    position:absolute;
+    top:50%; transform:translateY(-50%);
+    z-index:5;
+    background:rgba(255,255,255,0.12);
+    width:40px;height:40px;
+  }
+  .photo-viewer-prev{ left:10px; }
+  .photo-viewer-next{ right:10px; }
+  .photo-viewer-imgwrap{
+    flex:1;
+    display:flex;align-items:center;justify-content:center;
+    padding:calc(env(safe-area-inset-top) + 50px) 14px 10px;
+    min-height:0;
+  }
+  .photo-viewer-imgwrap img{
+    max-width:100%; max-height:100%;
+    object-fit:contain;
+    border-radius:8px;
+  }
+  .photo-viewer-info{
+    flex-shrink:0;
+    padding:14px 22px calc(24px + env(safe-area-inset-bottom));
+    text-align:center;
+  }
+  .photo-viewer-date{ font-size:12.5px; color:rgba(255,255,255,0.55); margin-bottom:6px; }
+  .photo-viewer-text{ font-size:14.5px; color:#fff; line-height:1.6; white-space:pre-wrap; max-height:22vh; overflow-y:auto; }
+
   /* ---------- Memories (回顧) ---------- */
   .overlay.memories-overlay{ background:var(--bg); align-items:stretch; }
   .memories-panel{
@@ -796,6 +842,28 @@
     </div>
   </div>
 
+  <!-- ================= PHOTO VIEWER ================= -->
+  <div class="overlay photo-viewer-overlay" id="photoViewerOverlay">
+    <div class="photo-viewer-panel">
+      <button class="icon-btn photo-viewer-close" onclick="closePhotoViewer()">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <button class="icon-btn photo-viewer-nav photo-viewer-prev" id="photoViewerPrev" onclick="shufflePhotoViewer(-1)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button class="icon-btn photo-viewer-nav photo-viewer-next" id="photoViewerNext" onclick="shufflePhotoViewer(1)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <div class="photo-viewer-imgwrap">
+        <img id="photoViewerImg" src="" alt="">
+      </div>
+      <div class="photo-viewer-info">
+        <div class="photo-viewer-date" id="photoViewerDate"></div>
+        <div class="photo-viewer-text" id="photoViewerText"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= ENTRY ACTION SHEET ================= -->
   <div class="overlay" id="actionOverlay">
     <div class="sheet" style="padding-bottom:max(18px, env(safe-area-inset-bottom));">
@@ -986,6 +1054,7 @@ function applyTheme(){
   allEntries = await dbAll();
   weekAnchor = new Date(selectedDate);
   render();
+  initSwipeNavigation();
   document.getElementById('hiddenDateInput').addEventListener('change', (e)=>{
     if(e.target.value){ selectedDate = e.target.value; weekAnchor = new Date(selectedDate); render(); }
   });
@@ -1099,6 +1168,36 @@ function goToday(){
   render();
 }
 
+/* ---------- 左右滑動切換日期 ---------- */
+function shiftSelectedDate(delta){
+  const d = new Date(selectedDate);
+  d.setDate(d.getDate()+delta);
+  selectedDate = fmtDate(d);
+  isMonthExpanded = false;
+  render();
+}
+function initSwipeNavigation(){
+  const main = document.getElementById('main');
+  let startX = null, startY = null, startTime = 0;
+  main.addEventListener('touchstart', (e)=>{
+    if(currentView !== 'timeline' || e.touches.length !== 1) { startX = null; return; }
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    startTime = Date.now();
+  }, {passive:true});
+  main.addEventListener('touchend', (e)=>{
+    if(startX === null || currentView !== 'timeline') { startX = null; return; }
+    const touch = e.changedTouches[0];
+    const dx = touch.clientX - startX;
+    const dy = touch.clientY - startY;
+    const dt = Date.now() - startTime;
+    startX = null;
+    if(Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy)*1.5 && dt < 600){
+      shiftSelectedDate(dx < 0 ? 1 : -1);
+    }
+  }, {passive:true});
+}
+
 /* ---------- Month calendar ---------- */
 let monthViewDate = new Date();
 let isMonthExpanded = false;
@@ -1185,7 +1284,7 @@ function renderEntryBody(e, query){
     html += `<div class="entry-tags">${e.tags.map(t=>`<span class="tag-pill">#${escapeHtml(t)}</span>`).join('')}</div>`;
   }
   if(e.images && e.images.length){
-    html += `<div class="entry-images ${e.images.length===1?'single':''}">${e.images.map(img=>`<img src="${img}">`).join('')}</div>`;
+    html += `<div class="entry-images ${e.images.length===1?'single':''}">${e.images.map((img,idx)=>`<img src="${img}" onclick="event.stopPropagation(); openPhotoViewer('${e.id}', ${idx})">`).join('')}</div>`;
   }
   const backlinks = getBacklinks(e.id);
   if(backlinks.length){
@@ -1481,7 +1580,7 @@ function renderMemoriesStack(){
       <div class="memory-card-date" onclick="event.stopPropagation(); jumpToMemoryDate('${e.date}')">${dateLabel} <span>&rsaquo;</span></div>
       ${e.text ? `<div class="memory-card-text">${escapeHtml(e.text)}</div>` : '<div class="memory-card-text"></div>'}
       ${e.tags && e.tags.length ? `<div class="memory-card-tags">${e.tags.map(t=>`<span class="tag-pill">#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
-      ${e.images && e.images.length ? `<div class="memory-card-img"><img src="${e.images[0]}"></div>` : ''}
+      ${e.images && e.images.length ? `<div class="memory-card-img"><img src="${e.images[0]}" onclick="event.stopPropagation(); openPhotoViewer('${e.id}', 0)"></div>` : ''}
     </div>`;
   }
   if(visibleCount>0){
@@ -2085,6 +2184,40 @@ function jumpToBacklink(date){
   jumpToQuoteDate(date);
 }
 
+/* ---------- 照片檢視器 ---------- */
+let photoViewerEntryId = null;
+let photoViewerIndex = 0;
+function openPhotoViewer(entryId, index){
+  const entry = allEntries.find(e=>e.id===entryId);
+  if(!entry || !entry.images || !entry.images.length) return;
+  photoViewerEntryId = entryId;
+  photoViewerIndex = index;
+  renderPhotoViewer();
+  document.getElementById('photoViewerOverlay').classList.add('show');
+}
+function closePhotoViewer(){
+  document.getElementById('photoViewerOverlay').classList.remove('show');
+  photoViewerEntryId = null;
+}
+function shufflePhotoViewer(delta){
+  const entry = allEntries.find(e=>e.id===photoViewerEntryId);
+  if(!entry) return;
+  const total = entry.images.length;
+  photoViewerIndex = (photoViewerIndex + delta + total) % total;
+  renderPhotoViewer();
+}
+function renderPhotoViewer(){
+  const entry = allEntries.find(e=>e.id===photoViewerEntryId);
+  if(!entry) return;
+  document.getElementById('photoViewerImg').src = entry.images[photoViewerIndex];
+  const d = new Date(entry.date);
+  document.getElementById('photoViewerDate').textContent = `${WEEKDAY_ABBR_EN[d.getDay()]}, ${MONTH_NAMES_EN[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()} · ${entry.time}`;
+  document.getElementById('photoViewerText').textContent = entry.text || '';
+  const showNav = entry.images.length > 1;
+  document.getElementById('photoViewerPrev').style.display = showNav ? 'flex' : 'none';
+  document.getElementById('photoViewerNext').style.display = showNav ? 'flex' : 'none';
+}
+
 /* ============================================================
    日記操作（編輯 / 刪除）
 ============================================================ */
@@ -2175,6 +2308,9 @@ document.getElementById('quoteOverlay').addEventListener('click', (e)=>{
 });
 document.getElementById('backlinksOverlay').addEventListener('click', (e)=>{
   if(e.target.id === 'backlinksOverlay') closeBacklinksView();
+});
+document.getElementById('photoViewerOverlay').addEventListener('click', (e)=>{
+  if(e.target.id === 'photoViewerOverlay' || e.target.classList.contains('photo-viewer-imgwrap')) closePhotoViewer();
 });
 
 /* ============================================================
