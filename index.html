@@ -532,7 +532,7 @@
   .memories-title{ font-size:17px; font-weight:700; }
   .memories-stack{
     position:relative;
-    flex:1;
+    flex:0 0 66%;
     margin:26px 22px calc(26px + env(safe-area-inset-bottom));
   }
   .memory-card{
@@ -1247,7 +1247,6 @@ function renderMonthView(){
 function selectMonthDay(ds){
   selectedDate = ds;
   currentView = 'timeline';
-  isMonthExpanded = false;
   render();
 }
 
