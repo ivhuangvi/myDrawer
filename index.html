@@ -187,7 +187,7 @@
     flex:1;
   }
   .entry-text{
-    font-size:14.5px;
+    font-size:15.5px;
     line-height:1.55;
     white-space:pre-wrap;
     word-break:break-word;
@@ -783,13 +783,15 @@
         <textarea id="entryText" class="composer-textarea" placeholder="寫下這一刻..." rows="1"></textarea>
         <div class="composer-quote-preview" id="composerQuotePreview" style="display:none;"></div>
         <div class="img-preview-row" id="imgPreviewRow"></div>
-        <div class="tag-input-row" id="tagInputRow" style="display:none;">
-          <input type="text" id="tagInput" placeholder="新增標籤，按 Enter">
+        <div class="tag-section" id="tagSection" style="display:none; margin-bottom:6px;">
+          <div class="tag-input-row" id="tagInputRow">
+            <input type="text" id="tagInput" placeholder="新增標籤，按 Enter">
+          </div>
+          <div class="tag-suggestions" id="tagSuggestions"></div>
         </div>
-        <div class="tag-suggestions" id="tagSuggestions"></div>
       </div>
 
-      <div class="composer-meta" id="composerMeta" onclick="toggleComposerDateTime()">—</div>
+      <div class="composer-meta" id="composerMeta" onclick="toggleComposerDateTime()" style="margin-top:6px;">—</div>
       <div class="composer-datetime-row" id="composerDateTimeRow" style="display:none;">
         <input type="date" id="entryDate" class="field-input">
         <input type="time" id="entryTime" class="field-input">
@@ -1868,10 +1870,10 @@ function openEntrySheet(entry){
   renderComposerQuotePreview();
   updateComposerMetaDisplay();
   document.getElementById('composerDateTimeRow').style.display = 'none';
-  const tagRow = document.getElementById('tagInputRow');
+  const tagRow = document.getElementById('tagSection');
   const tagBtn = document.getElementById('tagToggleBtn');
   if(pendingTags.length){
-    tagRow.style.display = 'flex';
+    tagRow.style.display = 'block';
     tagBtn.classList.add('active');
   } else {
     tagRow.style.display = 'none';
@@ -1937,15 +1939,16 @@ function toggleComposerDateTime(){
 
 /* ---------- Composer tag row toggle ---------- */
 function toggleTagRow(){
-  const row = document.getElementById('tagInputRow');
+  const section = document.getElementById('tagSection');
   const btn = document.getElementById('tagToggleBtn');
-  const showing = row.style.display !== 'none';
+  const showing = section.style.display !== 'none';
   if(showing){
-    row.style.display = 'none';
+    section.style.display = 'none';
     btn.classList.remove('active');
   } else {
-    row.style.display = 'flex';
+    section.style.display = 'block';
     btn.classList.add('active');
+    renderTagSuggestions();
     document.getElementById('tagInput').focus();
   }
 }
@@ -2026,8 +2029,8 @@ function renderTagInputRow(){
   });
 }
 function renderTagSuggestions(){
-  const allTagNames = [...new Set(allEntries.flatMap(e=>e.tags||[]))].filter(t=>!pendingTags.includes(t));
   const box = document.getElementById('tagSuggestions');
+  const allTagNames = [...new Set(allEntries.flatMap(e=>e.tags||[]))].filter(t=>!pendingTags.includes(t));
   if(allTagNames.length===0){ box.innerHTML=''; return; }
   box.innerHTML = allTagNames.slice(0,10).map(t=>`<div class="tag-chip" onclick="addPendingTag('${t.replace(/'/g,"\\'")}')">#${t.replace(/</g,'&lt;')}</div>`).join('');
 }
