@@ -394,7 +394,7 @@
     border-radius:14px;
     padding:12px 14px;
     font-family:inherit;
-    font-size:15px;
+    font-size:15.5px;
     resize:vertical;
     background:var(--bubble);
     color:var(--text);
@@ -696,7 +696,7 @@
     resize:none;
     background:none;
     font-family:inherit;
-    font-size:15px;
+    font-size:15.5px;
     line-height:1.5;
     color:var(--text);
     padding:6px 2px;
@@ -1399,7 +1399,7 @@ function renderEntryBody(e, query, inlineDate){
     const q = resolveQuote(e.quote);
     html += `<div class="quote-ref-card" onclick="event.stopPropagation(); jumpToQuoteDate('${q.date}')">
       <div class="qp-body">
-        <div class="qr-date">引用 ${q.date} ${q.time}</div>
+        <div class="qr-date">${q.date} ${q.time}</div>
         <div class="qr-text">${escapeHtml(q.text || '')}</div>
       </div>
     </div>`;
@@ -2223,7 +2223,7 @@ function renderComposerQuotePreview(){
   box.style.display = 'flex';
   box.innerHTML = `
     <div class="qp-body">
-      <div class="qp-date">引用 ${resolved.date} ${resolved.time}</div>
+      <div class="qp-date">${resolved.date} ${resolved.time}</div>
       <div class="qp-text">${escapeHtml(resolved.text || '')}</div>
     </div>
     <div class="qp-remove" onclick="removePendingQuote()">×</div>
