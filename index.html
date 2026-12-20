@@ -319,6 +319,11 @@
 
   /* ---------- Bottom nav ---------- */
   #app.kb-open nav{ display:none; }
+  /* 鍵盤開啟：iOS 會把畫面往上平移 --kb-pan。只把背景（標題、週曆、內容）往下搬回來，
+     遮罩與發文框不動，所以發文框維持貼在鍵盤上緣 */
+  #app.kb-open > header,
+  #app.kb-open > .page-header,
+  #app.kb-open > main{ transform:translateY(var(--kb-pan, 0px)); }
   nav{
     display:flex;
     justify-content:space-around;
@@ -994,8 +999,14 @@
    vh/dvh/position:fixed 量測誤差造成底部留白
 ============================================================ */
 function setAppHeight(){
+  const root = document.documentElement;
   const h = window.innerHeight;
-  document.documentElement.style.setProperty('--app-height', h + 'px');
+  const cur = parseFloat(root.style.getPropertyValue('--app-height')) || 0;
+  const ae = document.activeElement;
+  const typing = !!ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA');
+  // 鍵盤彈出時 iOS 會把 innerHeight 縮小；若跟著縮，遮罩就蓋不滿、圓角後面會露出底色
+  if(typing && cur && h < cur - 80) return;
+  root.style.setProperty('--app-height', h + 'px');
 }
 setAppHeight();
 window.addEventListener('resize', setAppHeight);
@@ -1007,28 +1018,23 @@ if(window.visualViewport){
 
 /* ---------- 輸入框鍵盤跟隨（composer sheet） ---------- */
 function updateComposerKeyboardOffset(){
-  const sheet = document.querySelector('.composer-sheet');
   const app = document.getElementById('app');
   const vv = window.visualViewport;
   const desktop = window.matchMedia('(min-width:520px)').matches;
   const unpin = ()=>{
     if(!app) return;
-    const wasPinned = app.classList.contains('kb-open');
+    const wasOpen = app.classList.contains('kb-open');
+    app.classList.remove('kb-open');
+    app.style.removeProperty('--kb-pan');
     app.style.height = '';
     app.style.transform = '';
-    app.classList.remove('kb-open');
-    if(wasPinned) setAppHeight();   // 鍵盤收起後，把 --app-height 還原成正常值
+    if(wasOpen) setAppHeight();   // 鍵盤收起後還原 --app-height
   };
-  if(sheet) sheet.style.bottom = '0px';
   if(!vv || desktop || !app){ unpin(); return; }
-  // 鍵盤開啟時 iOS 會：①把可視區域往上平移（vv.offsetTop > 0）、②把 innerHeight 縮成可視高度，
-  // 但 position:fixed 仍以原本的大畫面為基準 —— 所以不能用「innerHeight - vv.height」判斷。
+  // 鍵盤開啟時 iOS 會把可視區域往上平移 vv.offsetTop，並把 innerHeight 縮成可視高度。
   const open = vv.offsetTop > 1 || (window.innerHeight - vv.height) > 80;
   if(open){
-    // 讓整個 App 恰好蓋住可視區域：往下位移 offsetTop、高度等於可視高度。
-    // 頂部標題與週曆留在畫面內，遮罩與發文框（貼在 App 底部＝鍵盤上緣）也都在 App 範圍內，圓角後面就有遮罩。
-    app.style.height = vv.height + 'px';
-    app.style.transform = 'translateY(' + vv.offsetTop + 'px)';
+    app.style.setProperty('--kb-pan', vv.offsetTop + 'px');
     app.classList.add('kb-open');
   } else {
     unpin();
