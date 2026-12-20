@@ -101,7 +101,7 @@
 
   /* ---------- Header ---------- */
   header{
-    padding:calc(20px + env(safe-area-inset-top) + 14px) 20px 8px;
+    padding:calc(env(safe-area-inset-top) + 14px) 20px 8px;
     flex-shrink:0;
   }
   .top-row{
@@ -129,11 +129,13 @@
   /* week strip */
   .week-strip{
     display:flex;
+    justify-content:space-between;
     margin-top:16px;
   }
   .day-col{
-    flex:1;
-    min-width:0;
+    flex:none;
+    width:30px;
+    white-space:nowrap;
     display:flex;flex-direction:column;align-items:center;gap:6px;
     cursor:pointer;
     padding:4px 0;
@@ -299,7 +301,7 @@
   .fab{
     position:absolute;
     right:20px;
-    bottom:calc(77px + env(safe-area-inset-bottom));
+    bottom:calc(57px + env(safe-area-inset-bottom));
     width:52px;height:52px;
     border-radius:50%;
     background:var(--accent);
@@ -316,7 +318,7 @@
   nav{
     display:flex;
     justify-content:space-around;
-    padding:12px 0 max(12px, calc(env(safe-area-inset-bottom) + 6px));
+    padding:12px 0 max(12px, calc(env(safe-area-inset-bottom) - 14px));
     background:var(--frame);
     border-top:1px solid var(--border);
     flex-shrink:0;
@@ -470,7 +472,7 @@
   .action-sheet-list button.danger{ color:var(--danger); }
 
   .toast{
-    position:absolute;bottom:calc(77px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+    position:absolute;bottom:calc(57px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
     background:var(--toast-bg);color:#fff;
     padding:10px 18px;border-radius:12px;font-size:13px;
     z-index:60;opacity:0;pointer-events:none;transition:opacity 0.2s;
@@ -531,7 +533,7 @@
   /* ---------- 非時間軸頁面標題列 ---------- */
   .page-header{
     display:none;
-    padding:calc(20px + env(safe-area-inset-top) + 14px) 20px 10px;
+    padding:calc(env(safe-area-inset-top) + 14px) 20px 10px;
     flex-shrink:0;
   }
   .page-title{ font-size:24px; font-weight:700; margin:0; }
@@ -654,8 +656,6 @@
     text-align:center;font-size:11px;color:var(--text-soft);
     margin-bottom:8px;
   }
-  .month-weekday-row > div:first-child{ text-align:left; }
-  .month-weekday-row > div:last-child{ text-align:right; }
   .month-days-grid{
     display:grid;grid-template-columns:repeat(7,1fr);
     gap:4px 0;
@@ -685,7 +685,7 @@
     max-width:460px;
     margin:0 auto;
     z-index:31;
-    padding:14px 16px calc(16px + env(safe-area-inset-bottom));
+    padding:14px 16px 12px;
     transition:transform 0.25s, bottom 0.15s;
   }
   .composer-body{ max-height:46vh; overflow-y:auto; }
@@ -963,7 +963,6 @@
         <button onclick="shareCurrentEntry()">分享</button>
         <button onclick="replyToCurrentEntry()">回覆</button>
         <button class="danger" onclick="deleteCurrentEntry()">刪除</button>
-        <button onclick="closeActionSheet()">取消</button>
       </div>
     </div>
   </div>
@@ -1654,7 +1653,7 @@ function shuffleArray(arr){
 function pickReviewCards(){
   const today = todayStr();
   const candidates = allEntries.filter(e=> e.date !== today && (e.text || (e.images && e.images.length)));
-  return shuffleArray([...candidates]).slice(0,3);
+  return shuffleArray([...candidates]).slice(0,1);
 }
 function renderReviewList(){
   if(!reviewCards || reviewCards.length === 0){
@@ -1675,7 +1674,7 @@ function renderReviewView(){
     </div>
     <div class="section-head">
       <h2>過往紀錄</h2>
-      <button class="icon-btn" onclick="shuffleReview()" title="隨機三則">${ICON_SHUFFLE}</button>
+      <button class="icon-btn" onclick="shuffleReview()" title="隨機一則">${ICON_SHUFFLE}</button>
     </div>
     <div id="reviewList">${renderReviewList()}</div>
   `;
