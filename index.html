@@ -28,6 +28,7 @@
     --shadow-rgb:0,0,0;
     --text:#1A1A1A;
     --text-soft:#8E8E93;
+    --text-mid:#6E6E73;
     --border:#E2E2E2;
     --danger:#D14343;
     --press:rgba(0,0,0,0.06);
@@ -48,6 +49,7 @@
     --shadow-rgb:255,255,255;
     --text:#EDEDED;
     --text-soft:#8E8E93;
+    --text-mid:#A1A1A6;
     --border:#2C2C2E;
     --danger:#FF6B5E;
     --press:rgba(255,255,255,0.10);
@@ -167,7 +169,7 @@
     overflow-y:auto;
     overscroll-behavior:contain;
     -webkit-overflow-scrolling:touch;
-    padding:16px 18px 90px;
+    padding:16px 20px 90px;
   }
   main::-webkit-scrollbar{ width:0; }
 
@@ -189,16 +191,17 @@
   .entry-time{
     font-size:12px;
     color:var(--text-soft);
-    width:38px;
     flex-shrink:0;
     padding-top:12px;
-    text-align:right;
+    text-align:left;
+    white-space:nowrap;
+    font-variant-numeric:tabular-nums;
   }
   .entry-card{
     background:var(--bubble);
     border-radius:var(--radius);
     padding:12px 14px;
-    max-width:calc(100% - 50px);
+    min-width:0;
     box-shadow:0 1px 3px rgba(0,0,0,0.04);
     cursor:pointer;
     flex:1;
@@ -315,6 +318,7 @@
   .fab:active{ transform:scale(0.94); }
 
   /* ---------- Bottom nav ---------- */
+  #app.kb-open nav{ display:none; }
   nav{
     display:flex;
     justify-content:space-around;
@@ -634,7 +638,8 @@
     border-bottom:1px solid var(--border);
     flex-shrink:0;
   }
-  .subpage-title{ font-size:17px; font-weight:700; }
+  .subpage-title{ font-size:17px; font-weight:700; display:flex; align-items:baseline; }
+  .subpage-count{ font-size:13px; font-weight:400; color:var(--text-mid); margin-left:8px; }
   .subpage-body{
     flex:1;overflow-y:auto;
     overscroll-behavior:contain;
@@ -1003,15 +1008,41 @@ if(window.visualViewport){
 /* ---------- 輸入框鍵盤跟隨（composer sheet） ---------- */
 function updateComposerKeyboardOffset(){
   const sheet = document.querySelector('.composer-sheet');
-  if(!sheet) return;
-  if(!window.visualViewport){ sheet.style.bottom = '0px'; return; }
-  const kb = Math.max(0, window.innerHeight - window.visualViewport.height - window.visualViewport.offsetTop);
-  sheet.style.bottom = kb + 'px';
+  const app = document.getElementById('app');
+  const vv = window.visualViewport;
+  const desktop = window.matchMedia('(min-width:520px)').matches;
+  const unpin = ()=>{
+    if(!app) return;
+    app.style.height = '';
+    app.style.transform = '';
+    app.classList.remove('kb-open');
+  };
+  if(sheet) sheet.style.bottom = '0px';
+  if(!vv || desktop || !app){ unpin(); return; }
+  // 鍵盤高度（以 layout viewport 座標計算）
+  const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+  if(kb > 80){
+    // iOS 會為了露出輸入框而把可視區域往上平移。
+    // 讓整個 App 跟著可視區域移動並縮高，頂部標題與週曆就不會被推出畫面，
+    // 發文框（position:fixed）則貼在 App 底部，也就是鍵盤上緣。
+    app.style.height = vv.height + 'px';
+    app.style.transform = 'translateY(' + vv.offsetTop + 'px)';
+    app.classList.add('kb-open');
+  } else {
+    unpin();
+  }
 }
 if(window.visualViewport){
   window.visualViewport.addEventListener('resize', updateComposerKeyboardOffset);
   window.visualViewport.addEventListener('scroll', updateComposerKeyboardOffset);
 }
+// 任何輸入框聚焦／離開（搜尋、標籤、引用挑選⋯）都重新對齊一次
+document.addEventListener('focusin', ()=>{
+  [50, 350, 800].forEach(t=>setTimeout(updateComposerKeyboardOffset, t));
+});
+document.addEventListener('focusout', ()=>{
+  [100, 350, 800].forEach(t=>setTimeout(updateComposerKeyboardOffset, t));
+});
 
 /* ============================================================
    資料層 — IndexedDB
@@ -1692,13 +1723,13 @@ function openSubpage(kind){
   const body = document.getElementById('subpageBody');
   const sorted = [...allEntries].sort((a,b)=> (a.date+a.time) < (b.date+b.time) ? 1 : -1);
   if(kind === 'entries'){
-    titleEl.textContent = `全部日記（${sorted.length}）`;
+    titleEl.innerHTML = `全部日記<span class="subpage-count">${sorted.length}個項目</span>`;
     body.innerHTML = sorted.length ? sorted.map(e=>renderPostCard(e)).join('') : `<div class="empty-state">還沒有任何日記</div>`;
   } else if(kind === 'tags'){
     const counts = {};
     allEntries.forEach(e=> (e.tags||[]).forEach(t=> counts[t] = (counts[t]||0)+1));
     const tags = Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
-    titleEl.textContent = `全部標籤（${tags.length}）`;
+    titleEl.innerHTML = `全部標籤<span class="subpage-count">${tags.length}個項目</span>`;
     body.innerHTML = tags.length
       ? `<div class="list-card">${tags.map(t=>`<div class="list-row" onclick="openTagFromSubpage(decodeURIComponent('${encodeURIComponent(t)}'))"><span class="lr-label">#${escapeHtml(t)}</span><span class="lr-count">${counts[t]}</span><span class="lr-chev">${ICON_CHEV}</span></div>`).join('')}</div>`
       : `<div class="empty-state">還沒有任何標籤</div>`;
@@ -1711,7 +1742,7 @@ function openSubpage(kind){
         imgs += `<img src="${src}" loading="lazy" onclick="openPhotoViewer('${e.id}', ${idx})">`;
       });
     });
-    titleEl.textContent = `全部照片（${n}）`;
+    titleEl.innerHTML = `全部照片<span class="subpage-count">${n}個項目</span>`;
     body.innerHTML = n ? `<div class="photo-grid">${imgs}</div>` : `<div class="empty-state">還沒有任何照片</div>`;
   }
   body.scrollTop = 0;
