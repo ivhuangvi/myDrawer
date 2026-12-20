@@ -7,8 +7,9 @@
 
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#EFC077">
-<link rel="icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#F5F5F5">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,29 +18,43 @@
 
 <style>
   :root{
-    --bg:#F3EFE8;
-    --frame:#FBF8F3;
+    color-scheme:light;
+    --bg:#E9E9E9;
+    --frame:#F5F5F5;
     --bubble:#FFFFFF;
-    --accent:#EFC077;
-    --accent-dark:#D9A94F;
-    --shadow-rgb:217,169,79;
-    --text:#2B2A28;
-    --text-soft:#9A948A;
-    --border:#EAE4D8;
-    --danger:#D96A5C;
+    --accent:#1A1A1A;
+    --accent-dark:#1A1A1A;
+    --on-accent:#FFFFFF;
+    --shadow-rgb:0,0,0;
+    --text:#1A1A1A;
+    --text-soft:#8E8E93;
+    --border:#E2E2E2;
+    --danger:#D14343;
+    --press:rgba(0,0,0,0.06);
+    --hl:rgba(0,0,0,0.14);
+    --chip:#E8E8E8;
+    --overlay:rgba(0,0,0,0.35);
+    --toast-bg:rgba(26,26,26,0.92);
     --radius:18px;
   }
-  html[data-theme="cool"]{
-    --bg:#E7EAEE;
-    --frame:#F4F6F8;
-    --bubble:#FFFFFF;
-    --accent:#3A4A63;
-    --accent-dark:#1F2937;
-    --shadow-rgb:60,68,82;
-    --text:#20242C;
-    --text-soft:#8A93A3;
-    --border:#DCE1E7;
-    --danger:#C0453B;
+  html[data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#000000;
+    --frame:#121212;
+    --bubble:#1E1E1E;
+    --accent:#F2F2F2;
+    --accent-dark:#F2F2F2;
+    --on-accent:#111111;
+    --shadow-rgb:255,255,255;
+    --text:#EDEDED;
+    --text-soft:#8E8E93;
+    --border:#2C2C2E;
+    --danger:#FF6B5E;
+    --press:rgba(255,255,255,0.10);
+    --hl:rgba(255,255,255,0.22);
+    --chip:#2A2A2C;
+    --overlay:rgba(0,0,0,0.6);
+    --toast-bg:rgba(70,70,72,0.95);
   }
   *{box-sizing:border-box;}
   html,body{
@@ -108,18 +123,18 @@
     color:var(--text);
     border-radius:10px;
   }
-  .icon-btn:active{ background:rgba(0,0,0,0.06); }
+  .icon-btn:active{ background:var(--press); }
   .icon-row{ display:flex; gap:6px; }
 
   /* week strip */
   .week-strip{
     display:flex;
-    justify-content:space-between;
     margin-top:16px;
   }
   .day-col{
+    flex:1;
+    min-width:0;
     display:flex;flex-direction:column;align-items:center;gap:6px;
-    flex:0 0 auto;
     cursor:pointer;
     padding:4px 0;
   }
@@ -131,7 +146,7 @@
     border-radius:50%;
     position:relative;
   }
-  .day-col.selected .day-num{ background:var(--accent); color:#fff; }
+  .day-col.selected .day-num{ background:var(--accent); color:var(--on-accent); }
   .day-col.today:not(.selected) .day-num{ box-shadow:inset 0 0 0 1.5px var(--accent-dark); color:var(--accent-dark);}
   .has-entry .day-num::after{
     content:"";
@@ -140,7 +155,7 @@
     width:4px;height:4px;border-radius:50%;
     background:var(--accent-dark);
   }
-  .day-col.selected.has-entry .day-num::after{ background:#fff; }
+  .day-col.selected.has-entry .day-num::after{ background:var(--on-accent); }
 
   header hr{ border:none;border-top:1px solid var(--border); margin:16px 0 0; }
 
@@ -187,7 +202,7 @@
     flex:1;
   }
   .entry-text{
-    font-size:15.5px;
+    font-size:16px;
     line-height:1.55;
     white-space:pre-wrap;
     word-break:break-word;
@@ -240,8 +255,8 @@
     display:flex;align-items:center;gap:6px;
   }
   .tag-chip .count{ color:var(--text-soft); font-size:11px; }
-  .tag-chip.active{ background:var(--accent); color:#fff; }
-  .tag-chip.active .count{ color:rgba(255,255,255,0.8); }
+  .tag-chip.active{ background:var(--accent); color:var(--on-accent); }
+  .tag-chip.active .count{ color:var(--on-accent); opacity:0.75; }
 
   .search-box{
     display:flex;align-items:center;gap:8px;
@@ -252,7 +267,7 @@
     box-shadow:0 1px 3px rgba(0,0,0,0.04);
   }
   .search-box input{
-    border:none;outline:none;background:none;flex:1;font-size:14px;color:var(--text);
+    border:none;outline:none;background:none;flex:1;min-width:0;font-size:16px;color:var(--text);
     font-family:inherit;
   }
   .search-box input::placeholder{ color:var(--text-soft); }
@@ -290,9 +305,9 @@
     background:var(--accent);
     border:none;
     display:flex;align-items:center;justify-content:center;
-    box-shadow:0 6px 16px rgba(var(--shadow-rgb),0.45);
+    box-shadow:0 6px 16px rgba(0,0,0,0.25);
     cursor:pointer;
-    color:#fff;
+    color:var(--on-accent);
     z-index:20;
   }
   .fab:active{ transform:scale(0.94); }
@@ -318,7 +333,7 @@
   /* ---------- Modal / sheet ---------- */
   .overlay{
     position:absolute;inset:0;
-    background:rgba(0,0,0,0.35);
+    background:var(--overlay);
     z-index:30;
     display:flex;align-items:flex-end;
     opacity:0;pointer-events:none;
@@ -372,12 +387,12 @@
   .field-pair .field-group{ flex:1; min-width:0; }
   textarea#entryText{
     width:100%;
-    min-height:110px;
+    min-height:130px;
     border:1px solid var(--border);
     border-radius:14px;
     padding:12px 14px;
     font-family:inherit;
-    font-size:14.5px;
+    font-size:15px;
     resize:vertical;
     background:var(--bubble);
     color:var(--text);
@@ -440,7 +455,7 @@
     cursor:pointer;
     font-family:inherit;
   }
-  .btn-primary{ background:var(--accent); color:#fff; }
+  .btn-primary{ background:var(--accent); color:var(--on-accent); }
   .btn-secondary{ background:var(--bubble); color:var(--text); }
   .btn-danger-outline{ background:none;color:var(--danger);border:1.5px solid var(--danger); }
 
@@ -456,13 +471,13 @@
 
   .toast{
     position:absolute;bottom:calc(77px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
-    background:rgba(43,42,40,0.92);color:#fff;
+    background:var(--toast-bg);color:#fff;
     padding:10px 18px;border-radius:12px;font-size:13px;
     z-index:60;opacity:0;pointer-events:none;transition:opacity 0.2s;
   }
   .toast.show{ opacity:1; }
 
-  .highlight{ background:rgba(var(--shadow-rgb),0.35); border-radius:3px; }
+  .highlight{ background:var(--hl); border-radius:3px; }
 
   .entry-text{ -webkit-user-select:text; user-select:text; }
 
@@ -511,58 +526,122 @@
     text-align:left;
   }
   .photo-viewer-date{ font-size:12.5px; color:rgba(255,255,255,0.55); margin-bottom:6px; }
-  .photo-viewer-text{ font-size:14.5px; color:#fff; line-height:1.6; white-space:pre-wrap; max-height:22vh; overflow-y:auto; }
+  .photo-viewer-text{ font-size:16px; color:#fff; line-height:1.6; white-space:pre-wrap; max-height:22vh; overflow-y:auto; }
 
-  /* ---------- Memories (回顧) ---------- */
-  .overlay.memories-overlay{ background:var(--bg); align-items:stretch; }
-  .memories-panel{
-    width:100%; height:100%;
+  /* ---------- 非時間軸頁面標題列 ---------- */
+  .page-header{
+    display:none;
+    padding:calc(20px + env(safe-area-inset-top) + 14px) 20px 10px;
+    flex-shrink:0;
+  }
+  .page-title{ font-size:24px; font-weight:700; margin:0; }
+  .page-header .search-box{
+    margin:14px 0 0;
+    border:1px solid var(--border);
+    padding:10px 12px;
+  }
+  .search-box .clear-btn{
+    display:none;
+    flex-shrink:0;
+    width:20px;height:20px;border-radius:50%;
+    border:none;padding:0;cursor:pointer;
+    background:var(--text-soft);color:var(--bubble);
+    align-items:center;justify-content:center;
+  }
+  .chip-row{
+    display:flex;gap:8px;
+    overflow-x:auto;
+    margin:0 -20px;
+    padding:0 20px 2px;
+    touch-action:pan-x;
+    -webkit-overflow-scrolling:touch;
+  }
+  .chip-row::-webkit-scrollbar{ display:none; }
+  .filter-chip{
+    flex-shrink:0;
+    background:var(--chip);color:var(--text);
+    border:none;font-family:inherit;font-size:14px;
+    padding:8px 16px;border-radius:20px;
+    cursor:pointer;white-space:nowrap;
+  }
+  .filter-chip.active{ background:var(--accent); color:var(--on-accent); }
+
+  /* ---------- 貼文卡片（日期併入內文下方） ---------- */
+  .post-card{
+    background:var(--bubble);
+    border-radius:14px;
+    padding:16px;
+    margin-bottom:12px;
+    box-shadow:0 1px 3px rgba(0,0,0,0.04);
+    cursor:pointer;
+  }
+  .post-date{ font-size:13px; color:var(--text-soft); margin-top:8px; }
+  .post-card .post-date:first-child{ margin-top:0; }
+
+  /* ---------- 回覆 / 引用 ---------- */
+  .entry-meta-row{ display:flex; gap:18px; margin-top:10px; }
+  .meta-chip{
+    display:inline-flex;align-items:center;gap:5px;
+    color:var(--text-soft);font-size:13px;cursor:pointer;
+  }
+  .meta-chip:active{ opacity:0.6; }
+  .reply-ref{
+    display:inline-flex;align-items:center;gap:5px;
+    font-size:12px;color:var(--text-soft);
+    margin-bottom:6px;cursor:pointer;
+  }
+
+  /* ---------- 回顧頁 ---------- */
+  .list-card{
+    background:var(--bubble);
+    border:1px solid var(--border);
+    border-radius:18px;
+    overflow:hidden;
+  }
+  .list-row{
+    display:flex;align-items:center;gap:14px;
+    padding:16px 18px;
+    font-size:16px;
+    border-bottom:1px solid var(--border);
+    cursor:pointer;
+  }
+  .list-row:last-child{ border-bottom:none; }
+  .list-row:active{ background:var(--press); }
+  .list-row .lr-icon, .list-row .lr-chev{ display:flex; color:var(--text-soft); }
+  .list-row .lr-label{ flex:1; min-width:0; }
+  .list-row .lr-count{ color:var(--text-soft); font-size:14px; }
+  .section-head{
+    display:flex;align-items:center;justify-content:space-between;
+    margin:26px 0 10px;
+  }
+  .section-head h2{ font-size:18px; font-weight:700; margin:0; }
+
+  /* ---------- 子頁面（點數字展開全部） ---------- */
+  .overlay.subpage-overlay{ background:var(--frame); align-items:stretch; }
+  .subpage-panel{
+    width:100%;height:100%;
     background:var(--frame);
-    display:flex; flex-direction:column;
-    transform:translateY(100%);
+    display:flex;flex-direction:column;
+    transform:translateX(100%);
     transition:transform 0.25s;
   }
-  .memories-overlay.show .memories-panel{ transform:translateY(0); }
-  .memories-header{
-    display:flex;align-items:center;justify-content:space-between;
-    padding:calc(env(safe-area-inset-top) + 20px) 20px 14px;
+  .subpage-overlay.show .subpage-panel{ transform:translateX(0); }
+  .subpage-header{
+    display:flex;align-items:center;gap:6px;
+    padding:calc(env(safe-area-inset-top) + 20px) 14px 12px 12px;
     border-bottom:1px solid var(--border);
     flex-shrink:0;
   }
-  .memories-title{ font-size:17px; font-weight:700; }
-  .memories-stack{
-    position:relative;
-    flex:0 0 66%;
-    margin:26px 22px calc(26px + env(safe-area-inset-bottom));
+  .subpage-title{ font-size:17px; font-weight:700; }
+  .subpage-body{
+    flex:1;overflow-y:auto;
+    overscroll-behavior:contain;
+    padding:16px 18px calc(24px + env(safe-area-inset-bottom));
   }
-  .memory-card{
-    position:absolute;
-    left:0; right:0; top:0; bottom:0;
-    background:var(--bubble);
-    border-radius:20px;
-    padding:18px;
-    box-shadow:0 8px 24px rgba(0,0,0,0.10);
-    display:flex; flex-direction:column;
-    cursor:pointer;
-    transition:transform 0.25s ease, opacity 0.25s ease;
-  }
-  .memory-card-date{
-    font-size:12px;color:var(--text-soft);
-    display:inline-flex;align-items:center;gap:2px;
-    cursor:pointer;
-    align-self:flex-start;
-  }
-  .memory-card-text{
-    margin-top:18px;font-size:15.5px;line-height:1.7;color:var(--text);
-    white-space:pre-wrap; word-break:break-word;
-    flex:1; overflow-y:auto;
-  }
-  .memory-card-tags{ display:flex;flex-wrap:wrap;gap:6px;margin-top:10px; }
-  .memory-card-img{ margin-top:12px; border-radius:12px; overflow:hidden; max-height:200px; flex-shrink:0; }
-  .memory-card-img img{ width:100%; height:100%; object-fit:cover; display:block; }
-  .memory-card-hint{
-    text-align:center;font-size:12px;color:var(--text-soft);
-    margin-top:10px;
+  .photo-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:3px; }
+  .photo-grid img{
+    width:100%;aspect-ratio:1;object-fit:cover;
+    display:block;cursor:pointer;border-radius:4px;
   }
   .month-panel{ margin-top:14px; }
   .month-header{
@@ -575,6 +654,8 @@
     text-align:center;font-size:11px;color:var(--text-soft);
     margin-bottom:8px;
   }
+  .month-weekday-row > div:first-child{ text-align:left; }
+  .month-weekday-row > div:last-child{ text-align:right; }
   .month-days-grid{
     display:grid;grid-template-columns:repeat(7,1fr);
     gap:4px 0;
@@ -588,13 +669,13 @@
     cursor:pointer;
   }
   .month-day.muted{ color:var(--text-soft); opacity:0.4; }
-  .month-day.selected{ background:var(--accent); color:#fff; }
+  .month-day.selected{ background:var(--accent); color:var(--on-accent); }
   .month-day.today:not(.selected){ box-shadow:inset 0 0 0 1.5px var(--accent-dark); color:var(--accent-dark); }
   .month-day.has-entry::after{
     content:"";position:absolute;bottom:3px;left:50%;transform:translateX(-50%);
     width:4px;height:4px;border-radius:50%;background:var(--accent-dark);
   }
-  .month-day.selected.has-entry::after{ background:#fff; }
+  .month-day.selected.has-entry::after{ background:var(--on-accent); }
 
   /* ---------- Composer (new/edit entry) ---------- */
   .composer-sheet{
@@ -615,7 +696,7 @@
     resize:none;
     background:none;
     font-family:inherit;
-    font-size:16px;
+    font-size:15px;
     line-height:1.5;
     color:var(--text);
     padding:6px 2px;
@@ -643,37 +724,27 @@
   }
   .composer-quote-preview{
     display:flex;align-items:flex-start;gap:8px;
-    background:rgba(var(--shadow-rgb),0.10);
-    border-left:3px solid var(--accent-dark);
+    background:rgba(var(--shadow-rgb),0.07);
     border-radius:8px;
     padding:8px 10px;
     margin-top:8px;
-    font-size:12.5px;
+    font-size:14px;
   }
   .composer-quote-preview .qp-body{ flex:1; min-width:0; }
-  .composer-quote-preview .qp-date{ color:var(--text-soft); font-size:11px; margin-bottom:2px; }
-  .composer-quote-preview .qp-text{ color:var(--text); overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  .composer-quote-preview .qp-date{ color:var(--text-soft); font-size:12px; margin-bottom:2px; }
+  .composer-quote-preview .qp-text{ font-size:14px; color:var(--text); overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
   .composer-quote-preview .qp-remove{ cursor:pointer; color:var(--text-soft); font-weight:700; padding:0 2px; flex-shrink:0; }
   .quote-ref-card{
     display:flex;align-items:flex-start;gap:8px;
-    background:rgba(var(--shadow-rgb),0.10);
-    border-left:3px solid var(--accent-dark);
+    background:rgba(var(--shadow-rgb),0.07);
     border-radius:8px;
     padding:8px 10px;
     margin-top:8px;
-    font-size:12.5px;
+    font-size:14px;
     cursor:pointer;
   }
-  .quote-ref-card .qr-date{ color:var(--text-soft); font-size:11px; margin-bottom:2px; }
-  .quote-ref-card .qr-text{ color:var(--text); overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
-  .backlink-badge{
-    display:inline-flex;align-items:center;gap:2px;
-    margin-top:8px;
-    font-size:11.5px;
-    color:var(--accent-dark);
-    cursor:pointer;
-  }
-  .backlink-badge:active{ opacity:0.7; }
+  .quote-ref-card .qr-date{ color:var(--text-soft); font-size:12px; margin-bottom:2px; }
+  .quote-ref-card .qr-text{ font-size:14px; color:var(--text); overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
   .backlinks-list-item{
     display:flex;gap:8px;align-items:flex-start;
     padding:12px 4px;
@@ -692,7 +763,7 @@
     color:var(--text-soft);
     border-radius:50%;
   }
-  .composer-icon-btn:active{ background:rgba(0,0,0,0.06); }
+  .composer-icon-btn:active{ background:var(--press); }
   .composer-icon-btn.active{ color:var(--accent-dark); background:rgba(var(--shadow-rgb),0.18); }
   .composer-icon-btn.recording{ color:var(--danger); }
   .composer-send-btn{
@@ -700,12 +771,13 @@
     border-radius:50%;
     border:none;
     background:var(--border);
-    color:#fff;
+    color:var(--text-soft);
     display:flex;align-items:center;justify-content:center;
     cursor:pointer;
     transition:background 0.15s;
   }
-  .composer-send-btn.active{ background:var(--accent); }
+  .composer-send-btn svg{ transform:translateX(-1px); }
+  .composer-send-btn.active{ background:var(--accent); color:var(--on-accent); }
   .composer-send-btn:active{ transform:scale(0.94); }
 </style>
 </head>
@@ -748,6 +820,7 @@
     </div>
     <hr>
   </header>
+  <div class="page-header" id="pageHeader"></div>
 
   <!-- ================= MAIN ================= -->
   <main id="main"></main>
@@ -767,8 +840,8 @@
     <button id="navSearch" onclick="switchView('search')">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
     </button>
-    <button id="navMemories" onclick="openMemoriesView()">
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+    <button id="navReview" onclick="switchView('review')">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
     </button>
     <button id="navSettings" onclick="switchView('settings')">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -836,7 +909,20 @@
     </div>
   </div>
 
-  <!-- ================= BACKLINKS (被引用列表) ================= -->
+  <!-- ================= SUBPAGE (回顧頁統計展開) ================= -->
+  <div class="overlay subpage-overlay" id="subpageOverlay">
+    <div class="subpage-panel">
+      <div class="subpage-header">
+        <button class="icon-btn" onclick="closeSubpage()" title="返回">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="subpage-title" id="subpageTitle">—</div>
+      </div>
+      <div class="subpage-body" id="subpageBody"></div>
+    </div>
+  </div>
+
+  <!-- ================= BACKLINKS (被引用 / 回覆列表) ================= -->
   <div class="overlay" id="backlinksOverlay">
     <div class="sheet" style="padding-bottom:max(18px, env(safe-area-inset-bottom)); max-height:75%;">
       <div class="sheet-handle"></div>
@@ -875,6 +961,7 @@
         <button onclick="editCurrentEntry()">編輯</button>
         <button onclick="copyCurrentEntryText()">複製文字</button>
         <button onclick="shareCurrentEntry()">分享</button>
+        <button onclick="replyToCurrentEntry()">回覆</button>
         <button class="danger" onclick="deleteCurrentEntry()">刪除</button>
         <button onclick="closeActionSheet()">取消</button>
       </div>
@@ -891,19 +978,6 @@
         <button onclick="shareTodayAsImage()">分享為圖片</button>
         <button onclick="closeShareSheet()">取消</button>
       </div>
-    </div>
-  </div>
-
-  <!-- ================= MEMORIES (回顧) ================= -->
-  <div class="overlay memories-overlay" id="memoriesOverlay">
-    <div class="memories-panel">
-      <div class="memories-header">
-        <div class="memories-title" id="memoriesTitle">—</div>
-        <button class="icon-btn" onclick="closeMemoriesView()">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
-      <div class="memories-stack" id="memoriesStack"></div>
     </div>
   </div>
 
@@ -1004,6 +1078,19 @@ let pendingTags = [];              // 編輯視窗暫存標籤
 let pendingQuote = null;           // 編輯視窗暫存引用 {id, date, time, text}
 let actionTargetId = null;         // 長按/點擊要操作的日記 id
 let activeTagFilter = null;
+let pendingReplyTo = null;         // 編輯視窗：這則日記是回覆哪一篇（id）
+let searchQuery = '';              // 搜尋頁目前的關鍵字
+let reviewCards = null;            // 回顧頁目前顯示的三則過往日記
+let subpageKind = null;            // entries | tags | photos
+let refCache = { src:null, quotes:{}, replies:{} };
+
+const ICON_REPLY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>';
+const ICON_QUOTE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/></svg>';
+const ICON_CHEV = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>';
+const ICON_DIARY = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>';
+const ICON_HASH = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>';
+const ICON_PHOTO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>';
+const ICON_SHUFFLE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>';
 
 function todayStr(){
   const d = new Date();
@@ -1032,7 +1119,7 @@ function setWeekStart(v){
   render();
 }
 function getTheme(){
-  return localStorage.getItem('theme') || 'warm'; // 'warm' | 'cool'
+  return localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; // 預設淺色；舊的 warm/cool 一律視為淺色
 }
 function setTheme(v){
   localStorage.setItem('theme', v);
@@ -1040,12 +1127,14 @@ function setTheme(v){
   render();
 }
 function applyTheme(){
-  const theme = getTheme();
-  if(theme === 'cool'){
-    document.documentElement.setAttribute('data-theme','cool');
+  const dark = getTheme() === 'dark';
+  if(dark){
+    document.documentElement.setAttribute('data-theme','dark');
   } else {
     document.documentElement.removeAttribute('data-theme');
   }
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute('content', dark ? '#121212' : '#F5F5F5');
 }
 
 /* ============================================================
@@ -1092,26 +1181,44 @@ function applyTheme(){
    Render 路由
 ============================================================ */
 function render(){
+  const isTimeline = currentView === 'timeline';
+  document.querySelector('header').style.display = isTimeline ? '' : 'none';
+  const ph = document.getElementById('pageHeader');
+  ph.style.display = isTimeline ? 'none' : 'block';
   renderHeader();
   renderWeekStrip();
   syncMonthPanelVisibility();
   if(isMonthExpanded) renderMonthView();
   const main = document.getElementById('main');
-  document.getElementById('fab').style.display = currentView === 'timeline' ? 'flex' : 'none';
-  ['navTimeline','navTags','navSearch','navSettings'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  document.getElementById('fab').style.display = isTimeline ? 'flex' : 'none';
+  ['navTimeline','navTags','navSearch','navReview','navSettings'].forEach(id=>document.getElementById(id).classList.remove('active'));
   if(currentView === 'timeline'){
     document.getElementById('navTimeline').classList.add('active');
     main.innerHTML = renderTimeline();
   } else if(currentView === 'search'){
     document.getElementById('navSearch').classList.add('active');
-    main.innerHTML = renderSearchView();
+    ph.innerHTML = renderSearchHeader();
+    main.innerHTML = '<div id="searchResults"></div>';
     const input = document.getElementById('searchInput');
-    if(input) input.addEventListener('input', ()=>renderSearchResults(input.value));
+    input.value = searchQuery;
+    input.addEventListener('input', ()=>{
+      searchQuery = input.value;
+      updateSearchClear();
+      renderSearchResults(searchQuery);
+    });
+    updateSearchClear();
+    renderSearchResults(searchQuery);
   } else if(currentView === 'tags'){
     document.getElementById('navTags').classList.add('active');
+    ph.innerHTML = renderTagChips();
     main.innerHTML = renderTagsView();
+  } else if(currentView === 'review'){
+    document.getElementById('navReview').classList.add('active');
+    ph.innerHTML = '<h1 class="page-title">回顧</h1>';
+    main.innerHTML = renderReviewView();
   } else if(currentView === 'settings'){
     document.getElementById('navSettings').classList.add('active');
+    ph.innerHTML = '<h1 class="page-title">設定</h1>';
     main.innerHTML = renderSettingsView();
   }
 }
@@ -1119,7 +1226,10 @@ function render(){
 function switchView(view){
   currentView = view;
   activeTagFilter = null;
+  if(view === 'search') searchQuery = '';
+  if(view === 'review') reviewCards = null;
   render();
+  document.getElementById('main').scrollTop = 0;
 }
 
 /* ---------- Header ---------- */
@@ -1260,6 +1370,9 @@ function renderTimeline(){
   }
   return entries.map(e=>renderEntryRow(e)).join('');
 }
+function fmtSlash(e){
+  return `${e.date.replace(/-/g,'/')} ${e.time}`;
+}
 function renderEntryRow(e){
   return `<div class="entry" onclick="openActionSheet('${e.id}')">
     <div class="entry-time">${e.time}</div>
@@ -1268,10 +1381,20 @@ function renderEntryRow(e){
     </div>
   </div>`;
 }
-function renderEntryBody(e, query){
+function renderPostCard(e, query){
+  return `<div class="post-card" onclick="jumpToEntry('${e.id}','${e.date}')">${renderEntryBody(e, query, true)}</div>`;
+}
+function renderEntryBody(e, query, inlineDate){
   let html = '';
+  const parent = e.replyTo ? allEntries.find(x=>x.id===e.replyTo) : null;
+  if(parent){
+    html += `<div class="reply-ref" onclick="event.stopPropagation(); jumpToQuoteDate('${parent.date}')">${ICON_REPLY}<span>回覆 ${fmtSlash(parent)}</span></div>`;
+  }
   if(e.text){
     html += `<div class="entry-text">${escapeHtml(e.text, query)}</div>`;
+  }
+  if(inlineDate){
+    html += `<div class="post-date">${fmtSlash(e)}</div>`;
   }
   if(e.quote){
     const q = resolveQuote(e.quote);
@@ -1288,9 +1411,13 @@ function renderEntryBody(e, query){
   if(e.images && e.images.length){
     html += `<div class="entry-images ${e.images.length===1?'single':''}">${e.images.map((img,idx)=>`<img src="${img}" onclick="event.stopPropagation(); openPhotoViewer('${e.id}', ${idx})">`).join('')}</div>`;
   }
-  const backlinks = getBacklinks(e.id);
-  if(backlinks.length){
-    html += `<div class="backlink-badge" onclick="event.stopPropagation(); openBacklinksView('${e.id}')">被引用 ${backlinks.length} 次 ›</div>`;
+  const rp = getReplies(e.id).length;
+  const bl = getBacklinks(e.id).length;
+  if(rp || bl){
+    html += `<div class="entry-meta-row">`;
+    if(rp) html += `<span class="meta-chip" onclick="event.stopPropagation(); openRepliesView('${e.id}')">${ICON_REPLY}<span>${rp}</span></span>`;
+    if(bl) html += `<span class="meta-chip" onclick="event.stopPropagation(); openBacklinksView('${e.id}')">${ICON_QUOTE}<span>${bl}</span></span>`;
+    html += `</div>`;
   }
   return html;
 }
@@ -1309,17 +1436,32 @@ function escapeHtml(str, query){
 }
 
 /* ---------- Search ---------- */
-function renderSearchView(){
+function renderSearchHeader(){
   return `
+    <h1 class="page-title">搜尋</h1>
     <div class="search-box">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input type="text" id="searchInput" placeholder="搜尋日記內容或標籤...">
-    </div>
-    <div id="searchResults"><div class="empty-state">輸入關鍵字以搜尋全部日記</div></div>
-  `;
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;color:var(--text-soft)"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="searchInput" placeholder="輸入關鍵字搜尋" autocomplete="off">
+      <button class="clear-btn" id="searchClear" onclick="clearSearch()" title="清除">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>`;
+}
+function updateSearchClear(){
+  const btn = document.getElementById('searchClear');
+  const input = document.getElementById('searchInput');
+  if(btn && input) btn.style.display = input.value ? 'flex' : 'none';
+}
+function clearSearch(){
+  const input = document.getElementById('searchInput');
+  searchQuery = '';
+  if(input){ input.value = ''; input.focus(); }
+  updateSearchClear();
+  renderSearchResults('');
 }
 function renderSearchResults(query){
   const box = document.getElementById('searchResults');
+  if(!box) return;
   const q = query.trim().toLowerCase();
   if(!q){ box.innerHTML = `<div class="empty-state">輸入關鍵字以搜尋全部日記</div>`; return; }
   const matches = allEntries.filter(e=>{
@@ -1329,78 +1471,48 @@ function renderSearchResults(query){
   }).sort((a,b)=> (a.date+a.time) < (b.date+b.time) ? 1 : -1);
 
   if(matches.length===0){ box.innerHTML = `<div class="empty-state">找不到符合「${escapeHtml(query)}」的日記</div>`; return; }
-
-  let lastDate = null;
-  let html = '';
-  matches.forEach(e=>{
-    if(e.date !== lastDate){
-      const d = new Date(e.date);
-      html += `<div class="search-result-date">${e.date} · ${WEEKDAY_ABBR_EN[d.getDay()]}</div>`;
-      lastDate = e.date;
-    }
-    html += `<div class="entry" onclick="jumpToEntry('${e.id}','${e.date}')">
-      <div class="entry-time">${e.time}</div>
-      <div class="entry-card">${renderEntryBody(e, query)}</div>
-    </div>`;
-  });
-  box.innerHTML = html;
+  box.innerHTML = matches.map(e=>renderPostCard(e, query)).join('');
 }
 function jumpToEntry(id, date){
+  closeSubpage();
   selectedDate = date;
   currentView = 'timeline';
+  isMonthExpanded = false;
   render();
 }
 
 /* ---------- Tags ---------- */
-function renderTagsView(){
+function renderTagChips(){
   const counts = {};
   allEntries.forEach(e=> (e.tags||[]).forEach(t=> counts[t] = (counts[t]||0)+1));
   const tags = Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
-  let html = '';
-  if(tags.length===0){
-    html = `<div class="empty-state"><b>還沒有任何標籤</b>在新增日記時可以加上標籤方便分類</div>`;
-  } else {
-    html += `<div class="tag-grid" style="margin-bottom:20px;">`;
-    html += tags.map(t=>`<div class="tag-chip ${activeTagFilter===t?'active':''}" onclick="toggleTagFilter('${t.replace(/'/g,"\\'")}')">#${escapeHtml(t)}<span class="count">${counts[t]}</span></div>`).join('');
-    html += `</div>`;
-    if(activeTagFilter){
-      const matches = allEntries.filter(e=>(e.tags||[]).includes(activeTagFilter)).sort((a,b)=> (a.date+a.time) < (b.date+b.time) ? 1 : -1);
-      let lastDate = null;
-      matches.forEach(e=>{
-        if(e.date !== lastDate){
-          html += `<div class="search-result-date">${e.date}</div>`;
-          lastDate = e.date;
-        }
-        html += `<div class="entry" onclick="jumpToEntry('${e.id}','${e.date}')">
-          <div class="entry-time">${e.time}</div>
-          <div class="entry-card">${renderEntryBody(e)}</div>
-        </div>`;
-      });
-    }
-  }
+  let html = `<div class="chip-row"><button class="filter-chip ${activeTagFilter===null?'active':''}" onclick="setTagFilter(null)">全部</button>`;
+  html += tags.map(t=>`<button class="filter-chip ${activeTagFilter===t?'active':''}" onclick="setTagFilter(decodeURIComponent('${encodeURIComponent(t)}'))">${escapeHtml(t)}</button>`).join('');
+  html += `</div>`;
   return html;
 }
-function toggleTagFilter(t){
-  activeTagFilter = activeTagFilter === t ? null : t;
+function renderTagsView(){
+  let list = activeTagFilter ? allEntries.filter(e=>(e.tags||[]).includes(activeTagFilter)) : [...allEntries];
+  list.sort((a,b)=> (a.date+a.time) < (b.date+b.time) ? 1 : -1);
+  if(list.length===0){
+    return `<div class="empty-state"><b>還沒有任何日記</b>點時間軸右下角的「＋」開始記錄</div>`;
+  }
+  return list.map(e=>renderPostCard(e)).join('');
+}
+function setTagFilter(t){
+  activeTagFilter = t;
   render();
+  document.getElementById('main').scrollTop = 0;
 }
 
 /* ---------- Settings ---------- */
 function renderSettingsView(){
-  const totalEntries = allEntries.length;
-  const totalTags = new Set(allEntries.flatMap(e=>e.tags||[])).size;
-  const totalImages = allEntries.reduce((n,e)=>n+(e.images?e.images.length:0),0);
   return `
-    <div class="stat-row" style="margin-bottom:24px;">
-      <div class="stat-box"><div class="num">${totalEntries}</div><div class="lbl">篇日記</div></div>
-      <div class="stat-box"><div class="num">${totalTags}</div><div class="lbl">個標籤</div></div>
-      <div class="stat-box"><div class="num">${totalImages}</div><div class="lbl">張照片</div></div>
-    </div>
     <div class="settings-section">
-      <h3>主題色</h3>
+      <h3>外觀</h3>
       <div class="tag-grid">
-        <div class="tag-chip ${getTheme()==='warm'?'active':''}" onclick="setTheme('warm')">暖色系</div>
-        <div class="tag-chip ${getTheme()==='cool'?'active':''}" onclick="setTheme('cool')">冷色系</div>
+        <div class="tag-chip ${getTheme()==='light'?'active':''}" onclick="setTheme('light')">淺色</div>
+        <div class="tag-chip ${getTheme()==='dark'?'active':''}" onclick="setTheme('dark')">深色</div>
       </div>
     </div>
     <div class="settings-section">
@@ -1531,9 +1643,7 @@ async function shareTodayAsImage(){
   }
 }
 
-/* ---------- Memories (回顧) ---------- */
-let memoryCards = [];
-let memoryIndex = 0;
+/* ---------- 回顧頁 ---------- */
 function shuffleArray(arr){
   for(let i=arr.length-1;i>0;i--){
     const j = Math.floor(Math.random()*(i+1));
@@ -1541,67 +1651,84 @@ function shuffleArray(arr){
   }
   return arr;
 }
-function openMemoriesView(){
-  const realToday = todayStr();
-  const wd = new Date(realToday).getDay();
-  const candidates = allEntries.filter(e=>{
-    if(e.date === realToday) return false;
-    if(!e.text && !(e.images && e.images.length)) return false;
-    return new Date(e.date).getDay() === wd;
-  });
-  memoryCards = shuffleArray([...candidates]).slice(0,3);
-  memoryIndex = 0;
-  document.getElementById('memoriesTitle').textContent = `${WEEKDAY_FULL_EN[wd]} Memories`;
-  renderMemoriesStack();
-  document.getElementById('memoriesOverlay').classList.add('show');
+function pickReviewCards(){
+  const today = todayStr();
+  const candidates = allEntries.filter(e=> e.date !== today && (e.text || (e.images && e.images.length)));
+  return shuffleArray([...candidates]).slice(0,3);
 }
-function closeMemoriesView(){
-  document.getElementById('memoriesOverlay').classList.remove('show');
+function renderReviewList(){
+  if(!reviewCards || reviewCards.length === 0){
+    return `<div class="empty-state" style="margin-top:30px;">還沒有過往日記，多寫幾篇之後再回來看看吧</div>`;
+  }
+  return reviewCards.map(e=>renderPostCard(e)).join('');
 }
-function renderMemoriesStack(){
-  const stack = document.getElementById('memoriesStack');
-  if(memoryCards.length === 0){
-    stack.innerHTML = `<div class="empty-state">目前還沒有同星期的回憶，多寫幾篇日記，之後再回來看看吧</div>`;
-    return;
-  }
-  if(memoryIndex >= memoryCards.length){
-    stack.innerHTML = `<div class="empty-state">這疊回憶看完囉，關閉後下次會再隨機挑選</div>`;
-    return;
-  }
-  const visibleCount = Math.min(3, memoryCards.length - memoryIndex);
-  let html = '';
-  for(let i=visibleCount-1;i>=0;i--){
-    const e = memoryCards[memoryIndex+i];
-    const isFront = i===0;
-    const d = new Date(e.date);
-    const dateLabel = `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')} ${e.time}`;
-    const offset = i*10;
-    const scale = 1 - i*0.035;
-    const opacity = 1 - i*0.12;
-    html += `<div class="memory-card" style="transform:translateY(${offset}px) scale(${scale}); opacity:${opacity};" onclick="${isFront?'advanceMemory()':''}">
-      <div class="memory-card-date" onclick="event.stopPropagation(); jumpToMemoryDate('${e.date}')">${dateLabel} <span>&rsaquo;</span></div>
-      ${e.text ? `<div class="memory-card-text">${escapeHtml(e.text)}</div>` : '<div class="memory-card-text"></div>'}
-      ${e.tags && e.tags.length ? `<div class="memory-card-tags">${e.tags.map(t=>`<span class="tag-pill">#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
-      ${e.images && e.images.length ? `<div class="memory-card-img"><img src="${e.images[0]}" onclick="event.stopPropagation(); openPhotoViewer('${e.id}', 0)"></div>` : ''}
-    </div>`;
-  }
-  if(visibleCount>0){
-    html += `<div class="memory-card-hint" style="position:absolute;bottom:-28px;left:0;right:0;">點一下卡片看下一則</div>`;
-  }
-  stack.innerHTML = html;
+function renderReviewView(){
+  if(reviewCards === null) reviewCards = pickReviewCards();
+  const totalEntries = allEntries.length;
+  const totalTags = new Set(allEntries.flatMap(e=>e.tags||[])).size;
+  const totalImages = allEntries.reduce((n,e)=>n+(e.images?e.images.length:0),0);
+  return `
+    <div class="list-card">
+      <div class="list-row" onclick="openSubpage('entries')"><span class="lr-icon">${ICON_DIARY}</span><span class="lr-label">日記</span><span class="lr-count">${totalEntries}</span><span class="lr-chev">${ICON_CHEV}</span></div>
+      <div class="list-row" onclick="openSubpage('tags')"><span class="lr-icon">${ICON_HASH}</span><span class="lr-label">標籤</span><span class="lr-count">${totalTags}</span><span class="lr-chev">${ICON_CHEV}</span></div>
+      <div class="list-row" onclick="openSubpage('photos')"><span class="lr-icon">${ICON_PHOTO}</span><span class="lr-label">照片</span><span class="lr-count">${totalImages}</span><span class="lr-chev">${ICON_CHEV}</span></div>
+    </div>
+    <div class="section-head">
+      <h2>過往紀錄</h2>
+      <button class="icon-btn" onclick="shuffleReview()" title="隨機三則">${ICON_SHUFFLE}</button>
+    </div>
+    <div id="reviewList">${renderReviewList()}</div>
+  `;
 }
-function advanceMemory(){
-  memoryIndex++;
-  renderMemoriesStack();
-}
-function jumpToMemoryDate(ds){
-  selectedDate = ds;
-  currentView = 'timeline';
-  isMonthExpanded = false;
-  closeMemoriesView();
-  render();
+function shuffleReview(){
+  reviewCards = pickReviewCards();
+  const box = document.getElementById('reviewList');
+  if(box) box.innerHTML = renderReviewList();
 }
 
+/* ---------- 子頁面：點統計數字展開全部 ---------- */
+function openSubpage(kind){
+  subpageKind = kind;
+  const titleEl = document.getElementById('subpageTitle');
+  const body = document.getElementById('subpageBody');
+  const sorted = [...allEntries].sort((a,b)=> (a.date+a.time) < (b.date+b.time) ? 1 : -1);
+  if(kind === 'entries'){
+    titleEl.textContent = `全部日記（${sorted.length}）`;
+    body.innerHTML = sorted.length ? sorted.map(e=>renderPostCard(e)).join('') : `<div class="empty-state">還沒有任何日記</div>`;
+  } else if(kind === 'tags'){
+    const counts = {};
+    allEntries.forEach(e=> (e.tags||[]).forEach(t=> counts[t] = (counts[t]||0)+1));
+    const tags = Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
+    titleEl.textContent = `全部標籤（${tags.length}）`;
+    body.innerHTML = tags.length
+      ? `<div class="list-card">${tags.map(t=>`<div class="list-row" onclick="openTagFromSubpage(decodeURIComponent('${encodeURIComponent(t)}'))"><span class="lr-label">#${escapeHtml(t)}</span><span class="lr-count">${counts[t]}</span><span class="lr-chev">${ICON_CHEV}</span></div>`).join('')}</div>`
+      : `<div class="empty-state">還沒有任何標籤</div>`;
+  } else if(kind === 'photos'){
+    let imgs = '';
+    let n = 0;
+    sorted.forEach(e=>{
+      (e.images||[]).forEach((src, idx)=>{
+        n++;
+        imgs += `<img src="${src}" loading="lazy" onclick="openPhotoViewer('${e.id}', ${idx})">`;
+      });
+    });
+    titleEl.textContent = `全部照片（${n}）`;
+    body.innerHTML = n ? `<div class="photo-grid">${imgs}</div>` : `<div class="empty-state">還沒有任何照片</div>`;
+  }
+  body.scrollTop = 0;
+  document.getElementById('subpageOverlay').classList.add('show');
+}
+function closeSubpage(){
+  document.getElementById('subpageOverlay').classList.remove('show');
+  subpageKind = null;
+}
+function openTagFromSubpage(tag){
+  closeSubpage();
+  currentView = 'tags';
+  activeTagFilter = tag;
+  render();
+  document.getElementById('main').scrollTop = 0;
+}
 
 function themeColor(varName, fallback){
   const v = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
@@ -1854,9 +1981,12 @@ async function clearAllData(){
 /* ============================================================
    新增 / 編輯日記
 ============================================================ */
-function openEntrySheet(entry){
+function openEntrySheet(entry, replyToId){
   editingEntryId = entry ? entry.id : null;
-  const date = entry ? entry.date : selectedDate;
+  pendingReplyTo = entry ? (entry.replyTo || null) : (replyToId || null);
+  const isReply = !!pendingReplyTo;
+  document.getElementById('entryText').placeholder = isReply ? '寫下回覆...' : '寫下這一刻...';
+  const date = entry ? entry.date : (isReply ? todayStr() : selectedDate);
   const time = entry ? entry.time : fmtTimeNow();
   document.getElementById('entryDate').value = date;
   document.getElementById('entryTime').value = time;
@@ -1889,6 +2019,7 @@ function openEntrySheet(entry){
 function closeEntrySheet(){
   document.getElementById('entryOverlay').classList.remove('show');
   editingEntryId = null;
+  pendingReplyTo = null;
   if(isRecording && speechRecognizer){ speechRecognizer.stop(); }
   document.querySelector('.composer-sheet').style.bottom = '0px';
 }
@@ -1909,15 +2040,19 @@ async function saveEntry(){
     tags: [...pendingTags],
     images: [...pendingImages],
     quote: pendingQuote ? {...pendingQuote} : null,
+    replyTo: pendingReplyTo || null,
     createdAt: editingEntryId ? (allEntries.find(e=>e.id===editingEntryId)||{}).createdAt || Date.now() : Date.now()
   };
   await dbPut(entry);
   allEntries = await dbAll();
-  selectedDate = date;
+  const isReply = !!pendingReplyTo;
+  if(!isReply){
+    selectedDate = date;
+    currentView = 'timeline';
+  }
   closeEntrySheet();
-  currentView = 'timeline';
   render();
-  showToast('已儲存');
+  showToast(isReply ? '已回覆' : '已儲存');
 }
 
 /* ---------- Composer meta (date/time) ---------- */
@@ -2148,26 +2283,40 @@ function selectQuote(entryId){
   renderComposerQuotePreview();
 }
 function jumpToQuoteDate(date){
+  closeSubpage();
   selectedDate = date;
   currentView = 'timeline';
   isMonthExpanded = false;
   render();
 }
 
-/* ---------- 被引用列表 (backlinks) ---------- */
-function getBacklinks(entryId){
-  return allEntries
-    .filter(e=> e.quote && e.quote.id === entryId)
-    .sort((a,b)=> (a.date+a.time) < (b.date+b.time) ? 1 : -1);
+/* ---------- 被引用 / 回覆列表 ---------- */
+function buildRefCache(){
+  if(refCache.src === allEntries) return;
+  const quotes = {}, replies = {};
+  allEntries.forEach(e=>{
+    if(e.quote && e.quote.id) (quotes[e.quote.id] = quotes[e.quote.id] || []).push(e);
+    if(e.replyTo) (replies[e.replyTo] = replies[e.replyTo] || []).push(e);
+  });
+  Object.keys(quotes).forEach(k=> quotes[k].sort((a,b)=> (a.date+a.time) < (b.date+b.time) ? 1 : -1));
+  Object.keys(replies).forEach(k=> replies[k].sort((a,b)=> (a.date+a.time) < (b.date+b.time) ? -1 : 1));
+  refCache = { src: allEntries, quotes, replies };
 }
-function openBacklinksView(entryId){
-  const backlinks = getBacklinks(entryId);
-  document.getElementById('backlinksTitle').textContent = `被引用 ${backlinks.length} 次`;
-  const list = document.getElementById('backlinksList');
-  if(backlinks.length === 0){
-    list.innerHTML = `<div class="empty-state">目前還沒有日記引用這篇</div>`;
+function getBacklinks(entryId){
+  buildRefCache();
+  return refCache.quotes[entryId] || [];
+}
+function getReplies(entryId){
+  buildRefCache();
+  return refCache.replies[entryId] || [];
+}
+function showRefSheet(title, list, emptyMsg){
+  document.getElementById('backlinksTitle').textContent = title;
+  const box = document.getElementById('backlinksList');
+  if(list.length === 0){
+    box.innerHTML = `<div class="empty-state">${emptyMsg}</div>`;
   } else {
-    list.innerHTML = backlinks.map(e=>`
+    box.innerHTML = list.map(e=>`
       <div class="backlinks-list-item" onclick="jumpToBacklink('${e.date}')">
         <div class="bl-time">${e.time}</div>
         <div class="bl-body">
@@ -2178,6 +2327,14 @@ function openBacklinksView(entryId){
     `).join('');
   }
   document.getElementById('backlinksOverlay').classList.add('show');
+}
+function openBacklinksView(entryId){
+  const list = getBacklinks(entryId);
+  showRefSheet(`被引用 ${list.length} 次`, list, '目前還沒有日記引用這篇');
+}
+function openRepliesView(entryId){
+  const list = getReplies(entryId);
+  showRefSheet(`回覆 ${list.length} 則`, list, '目前還沒有回覆');
 }
 function closeBacklinksView(){
   document.getElementById('backlinksOverlay').classList.remove('show');
@@ -2269,6 +2426,11 @@ async function shareCurrentEntry(){
   }
   const ok = await copyTextToClipboard(shareText);
   showToast(ok ? '已複製內容，可貼到其他 App 分享' : '分享失敗');
+}
+function replyToCurrentEntry(){
+  const id = actionTargetId;
+  closeActionSheet();
+  if(id) openEntrySheet(null, id);
 }
 function editCurrentEntry(){
   const entry = allEntries.find(e=>e.id===actionTargetId);
