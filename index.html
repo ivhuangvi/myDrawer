@@ -301,7 +301,7 @@
   .fab{
     position:absolute;
     right:20px;
-    bottom:calc(57px + env(safe-area-inset-bottom));
+    bottom:calc(73px + env(safe-area-inset-bottom));
     width:52px;height:52px;
     border-radius:50%;
     background:var(--accent);
@@ -318,7 +318,7 @@
   nav{
     display:flex;
     justify-content:space-around;
-    padding:12px 0 max(12px, calc(env(safe-area-inset-bottom) - 14px));
+    padding:12px 0 max(12px, calc(env(safe-area-inset-bottom) + 2px));
     background:var(--frame);
     border-top:1px solid var(--border);
     flex-shrink:0;
@@ -472,7 +472,7 @@
   .action-sheet-list button.danger{ color:var(--danger); }
 
   .toast{
-    position:absolute;bottom:calc(57px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+    position:absolute;bottom:calc(73px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
     background:var(--toast-bg);color:#fff;
     padding:10px 18px;border-radius:12px;font-size:13px;
     z-index:60;opacity:0;pointer-events:none;transition:opacity 0.2s;
