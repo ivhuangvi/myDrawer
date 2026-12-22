@@ -1016,11 +1016,24 @@ if(window.visualViewport){
 }
 
 /* ---------- 輸入框鍵盤跟隨（composer sheet） ---------- */
+function getFixedViewportBottom(){
+  // position:fixed;bottom:0 所參照的「畫面底端」（layout viewport 底端），用探針元素實測
+  let probe = document.getElementById('fixedProbe');
+  if(!probe){
+    probe = document.createElement('div');
+    probe.id = 'fixedProbe';
+    probe.style.cssText = 'position:fixed;top:0;left:0;width:1px;bottom:0;visibility:hidden;pointer-events:none;';
+    document.body.appendChild(probe);
+  }
+  return probe.getBoundingClientRect().bottom;
+}
 function updateComposerKeyboardOffset(){
   const app = document.getElementById('app');
+  const sheet = document.querySelector('.composer-sheet');
   const vv = window.visualViewport;
   const desktop = window.matchMedia('(min-width:520px)').matches;
   const unpin = ()=>{
+    if(sheet) sheet.style.bottom = '';
     if(!app) return;
     const wasOpen = app.classList.contains('kb-open');
     app.classList.remove('kb-open');
@@ -1030,11 +1043,17 @@ function updateComposerKeyboardOffset(){
     if(wasOpen) setAppHeight();   // 鍵盤收起後還原 --app-height
   };
   if(!vv || desktop || !app){ unpin(); return; }
-  // 鍵盤開啟時 iOS 會把可視區域往上平移 vv.offsetTop，並把 innerHeight 縮成可視高度。
+  // 鍵盤開啟時 iOS 會把可視區域往上平移 vv.offsetTop（平移多少不固定：有時只露出游標那一行），
+  // 並把 innerHeight 縮成可視高度。
   const open = vv.offsetTop > 1 || (window.innerHeight - vv.height) > 80;
   if(open){
     app.style.setProperty('--kb-pan', vv.offsetTop + 'px');
     app.classList.add('kb-open');
+    // 發文框底端 = 可視區域底端（鍵盤上緣），以實測的畫面底端換算，不依賴平移量
+    if(sheet){
+      const gap = getFixedViewportBottom() - (vv.offsetTop + vv.height);
+      sheet.style.bottom = Math.max(0, Math.round(gap)) + 'px';
+    }
   } else {
     unpin();
   }
@@ -2049,7 +2068,7 @@ function openEntrySheet(entry, replyToId){
   const ta = document.getElementById('entryText');
   ta.style.height = 'auto';
   updateSendBtnState();
-  document.querySelector('.composer-sheet').style.bottom = '0px';
+  updateComposerKeyboardOffset();
   document.getElementById('entryOverlay').classList.add('show');
   setTimeout(()=>ta.focus(), 250);
 }
@@ -2058,7 +2077,7 @@ function closeEntrySheet(){
   editingEntryId = null;
   pendingReplyTo = null;
   if(isRecording && speechRecognizer){ speechRecognizer.stop(); }
-  document.querySelector('.composer-sheet').style.bottom = '0px';
+  updateComposerKeyboardOffset();
 }
 function genId(){
   return 'e_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,8);
