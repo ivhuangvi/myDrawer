@@ -535,7 +535,15 @@
     padding:14px 22px calc(24px + env(safe-area-inset-bottom));
     text-align:left;
   }
-  .photo-viewer-date{ font-size:12.5px; color:rgba(255,255,255,0.55); margin-bottom:6px; }
+  .photo-viewer-date{
+    display:flex; align-items:center; gap:8px;
+    width:fit-content;
+    font-size:15px; color:rgba(255,255,255,0.85);
+    margin-bottom:12px; padding:4px 0;
+    cursor:pointer;
+  }
+  .photo-viewer-date:active{ opacity:0.6; }
+  .photo-viewer-date svg{ flex-shrink:0; }
   .photo-viewer-text{ font-size:16px; color:#fff; line-height:1.6; white-space:pre-wrap; max-height:22vh; overflow-y:auto; }
 
   /* ---------- 非時間軸頁面標題列 ---------- */
@@ -672,19 +680,26 @@
   .month-day{
     aspect-ratio:1;
     display:flex;align-items:center;justify-content:center;
-    border-radius:50%;
     font-size:14px;
-    position:relative;
     cursor:pointer;
   }
   .month-day.muted{ color:var(--text-soft); opacity:0.4; }
-  .month-day.selected{ background:var(--accent); color:var(--on-accent); }
-  .month-day.today:not(.selected){ box-shadow:inset 0 0 0 1.5px var(--accent-dark); color:var(--accent-dark); }
-  .month-day.has-entry::after{
-    content:"";position:absolute;bottom:3px;left:50%;transform:translateX(-50%);
-    width:4px;height:4px;border-radius:50%;background:var(--accent-dark);
+  /* 圓圈與圓點只畫在數字上，樣式與週日曆（.day-num）一致 */
+  .month-day .mnum{
+    width:30px;height:30px;
+    display:flex;align-items:center;justify-content:center;
+    border-radius:50%;
+    position:relative;
   }
-  .month-day.selected.has-entry::after{ background:var(--on-accent); }
+  .month-day.selected .mnum{ background:var(--accent); color:var(--on-accent); }
+  .month-day.today:not(.selected) .mnum{ box-shadow:inset 0 0 0 1.5px var(--accent-dark); color:var(--accent-dark); }
+  .month-day.has-entry .mnum::after{
+    content:"";
+    position:absolute;
+    bottom:-7px;left:50%;transform:translateX(-50%);
+    width:4px;height:4px;border-radius:50%;
+    background:var(--accent-dark);
+  }
 
   /* ---------- Composer (new/edit entry) ---------- */
   .composer-sheet{
@@ -956,7 +971,7 @@
         <img id="photoViewerImg" src="" alt="">
       </div>
       <div class="photo-viewer-info">
-        <div class="photo-viewer-date" id="photoViewerDate"></div>
+        <div class="photo-viewer-date" id="photoViewerDate" onclick="jumpToPhotoEntry()"></div>
         <div class="photo-viewer-text" id="photoViewerText"></div>
       </div>
     </div>
@@ -1408,7 +1423,7 @@ function renderMonthView(){
     const isSelected = ds === selectedDate;
     const isToday = ds === todayStr();
     const hasEntry = entryDates.has(ds);
-    html += `<div class="month-day ${muted?'muted':''} ${isSelected?'selected':''} ${isToday?'today':''} ${hasEntry?'has-entry':''}" onclick="selectMonthDay('${ds}')">${d.getDate()}</div>`;
+    html += `<div class="month-day ${muted?'muted':''} ${isSelected?'selected':''} ${isToday?'today':''} ${hasEntry?'has-entry':''}" onclick="selectMonthDay('${ds}')"><span class="mnum">${d.getDate()}</span></div>`;
   }
   document.getElementById('monthDaysGrid').innerHTML = html;
 }
@@ -2411,6 +2426,13 @@ function openPhotoViewer(entryId, index){
   renderPhotoViewer();
   document.getElementById('photoViewerOverlay').classList.add('show');
 }
+function jumpToPhotoEntry(){
+  const entry = allEntries.find(e=>e.id===photoViewerEntryId);
+  if(!entry) return;
+  const id = entry.id, date = entry.date;
+  closePhotoViewer();
+  jumpToEntry(id, date);     // 關閉子頁面／回到時間軸，並切到那一天
+}
 function closePhotoViewer(){
   document.getElementById('photoViewerOverlay').classList.remove('show');
   photoViewerEntryId = null;
@@ -2428,7 +2450,10 @@ function renderPhotoViewer(){
   document.getElementById('photoViewerImg').src = entry.images[photoViewerIndex];
   const d = new Date(entry.date);
   const dateStr = `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;
-  document.getElementById('photoViewerDate').textContent = `${dateStr} ${entry.time}`;
+  document.getElementById('photoViewerDate').innerHTML =
+    `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`
+    + `<span>${dateStr} ${entry.time}</span>`
+    + `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`;
   document.getElementById('photoViewerText').textContent = entry.text || '';
   const showNav = entry.images.length > 1;
   document.getElementById('photoViewerPrev').style.display = showNav ? 'flex' : 'none';
