@@ -1077,11 +1077,37 @@ if(window.visualViewport){
   window.visualViewport.addEventListener('resize', updateComposerKeyboardOffset);
   window.visualViewport.addEventListener('scroll', updateComposerKeyboardOffset);
 }
-// 任何輸入框聚焦／離開（搜尋、標籤、引用挑選⋯）都重新對齊一次
+// 鍵盤「冷啟動」（第一次開啟、很久沒用）時，iOS 回報可視區域的數字可能晚了一秒以上才更新，
+// 固定的幾個檢查時間點會錯過。所以只要有輸入框聚焦（或鍵盤仍開著），就每 100ms 重新對齊一次；
+// 鍵盤收起、且閒置 1.5 秒後自動停止。
+let kbWatchTimer = null, kbWatchIdleSince = 0;
+function kbWatchTick(){
+  updateComposerKeyboardOffset();
+  const ae = document.activeElement;
+  const typing = !!ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA');
+  const app = document.getElementById('app');
+  const open = !!app && app.classList.contains('kb-open');
+  if(typing || open){
+    kbWatchIdleSince = 0;
+  } else {
+    if(!kbWatchIdleSince) kbWatchIdleSince = Date.now();
+    if(Date.now() - kbWatchIdleSince > 1500){
+      clearInterval(kbWatchTimer);
+      kbWatchTimer = null;
+    }
+  }
+}
+function startKbWatch(){
+  kbWatchIdleSince = 0;
+  if(!kbWatchTimer) kbWatchTimer = setInterval(kbWatchTick, 100);
+}
+// 任何輸入框聚焦／離開（搜尋、標籤、引用挑選⋯）都重新對齊
 document.addEventListener('focusin', ()=>{
+  startKbWatch();
   [50, 350, 800].forEach(t=>setTimeout(updateComposerKeyboardOffset, t));
 });
 document.addEventListener('focusout', ()=>{
+  startKbWatch();   // 收起鍵盤的過程同樣可能拖很久，繼續盯到穩定為止
   [100, 350, 800].forEach(t=>setTimeout(updateComposerKeyboardOffset, t));
 });
 
@@ -2104,6 +2130,7 @@ function openEntrySheet(entry, replyToId){
   ta.style.height = 'auto';
   updateSendBtnState();
   updateComposerKeyboardOffset();
+  startKbWatch();
   document.getElementById('entryOverlay').classList.add('show');
   setTimeout(()=>ta.focus(), 250);
 }
